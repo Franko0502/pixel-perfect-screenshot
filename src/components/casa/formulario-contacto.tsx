@@ -3,6 +3,8 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { guardarContacto } from "@/lib/casa-tibia/guardar";
+import type { Comuna } from "@/lib/casa-tibia/tipos";
 
 import { Boton } from "./base";
 
@@ -21,13 +23,23 @@ const esquema = z.object({
     .refine((digitos) => digitos.length >= 8 && digitos.length <= 15, "Escribe un número de WhatsApp válido"),
 });
 
+const ERROR_ENVIO = "No pudimos enviar tus datos. Intenta de nuevo.";
+
 const campo =
   "mt-2 min-h-14 w-full rounded-2xl border-2 border-input bg-card px-4 text-lg font-bold placeholder:font-normal placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-4 focus:ring-ring/30";
 
-export function FormularioContacto({ camino, onCerrar }: { camino: Camino | null; onCerrar: () => void }) {
+interface Props {
+  camino: Camino | null;
+  diagnosticoId: string | null;
+  comuna: Comuna | null;
+  onCerrar: () => void;
+}
+
+export function FormularioContacto({ camino, diagnosticoId, comuna, onCerrar }: Props) {
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
 
   function cerrar() {
@@ -36,17 +48,26 @@ export function FormularioContacto({ camino, onCerrar }: { camino: Camino | null
     setError(null);
   }
 
-  function enviar(evento: FormEvent) {
+  async function enviar(evento: FormEvent) {
     evento.preventDefault();
+    if (enviando || !camino) return;
     const resultado = esquema.safeParse({ nombre, telefono });
     if (!resultado.success) {
       setError(resultado.error.issues[0]?.message ?? "Revisa los datos");
       return;
     }
-    // PROTOTIPO: todavía no se guarda ni se envía a ninguna parte.
-    // En el siguiente paso (base de datos) aquí se guarda el contacto con su camino.
     setError(null);
-    setEnviado(true);
+    setEnviando(true);
+    try {
+      // Solo se confirma al usuario si el contacto quedó guardado.
+      const { ok } = await guardarContacto({ data: { ...resultado.data, camino, diagnosticoId, comuna } });
+      if (ok) setEnviado(true);
+      else setError(ERROR_ENVIO);
+    } catch {
+      setError(ERROR_ENVIO);
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -110,8 +131,8 @@ export function FormularioContacto({ camino, onCerrar }: { camino: Camino | null
               </p>
             ) : null}
 
-            <Boton type="submit" className="mt-6">
-              Enviar
+            <Boton type="submit" className="mt-6" disabled={enviando}>
+              {enviando ? "Enviando…" : "Enviar"}
             </Boton>
           </form>
         )}

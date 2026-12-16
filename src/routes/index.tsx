@@ -86,7 +86,15 @@ function Index() {
       {pantalla.tipo === "pregunta" ? <PasoPregunta indice={pantalla.indice} r={r} /> : null}
       {pantalla.tipo === "revisando" ? <PantallaRevisando titulo={t.revisando} onListo={r.seguir} /> : null}
       {pantalla.tipo === "resultado" ? (
-        <PantallaResultado t={t} respuestas={r.respuestas} onEmpezarDeNuevo={r.empezarDeNuevo} />
+        <PantallaResultado
+          t={t}
+          respuestas={r.respuestas}
+          calle={r.calle}
+          comuna={r.comuna}
+          fotosTomadas={Object.values(r.fotos).filter(Boolean).length}
+          acompanante={r.acompanante}
+          onEmpezarDeNuevo={r.empezarDeNuevo}
+        />
       ) : null}
     </>
   );

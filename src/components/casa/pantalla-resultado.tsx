@@ -17,13 +17,14 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { PAQUETES, SUBSIDIO } from "@/lib/casa-tibia/config";
 import { diagnosticar } from "@/lib/casa-tibia/diagnostico";
 import { pesos, uf, ufConPesos } from "@/lib/casa-tibia/formato";
+import { guardarDiagnostico } from "@/lib/casa-tibia/guardar";
 import type { Textos } from "@/lib/casa-tibia/textos";
-import type { Diagnostico, Hallazgo, IconoHallazgo, Nivel, Respuestas } from "@/lib/casa-tibia/tipos";
+import type { Comuna, Diagnostico, Hallazgo, IconoHallazgo, Nivel, Respuestas } from "@/lib/casa-tibia/tipos";
 import { cn } from "@/lib/utils";
 
 import { Boton, Contenido, Titulo, estiloBoton } from "./base";
@@ -124,12 +125,27 @@ function resumenWhatsApp(d: Diagnostico, t: Textos): string {
 interface Props {
   t: Textos;
   respuestas: Respuestas;
+  calle: string;
+  comuna: Comuna | null;
+  fotosTomadas: number;
+  acompanante: boolean;
   onEmpezarDeNuevo: () => void;
 }
 
-export function PantallaResultado({ t, respuestas, onEmpezarDeNuevo }: Props) {
+export function PantallaResultado({ t, respuestas, calle, comuna, fotosTomadas, acompanante, onEmpezarDeNuevo }: Props) {
   // Único punto donde se pide el diagnóstico: aquí se conectará la IA real.
   const diagnostico = useMemo(() => diagnosticar(respuestas), [respuestas]);
+  const [diagnosticoId, setDiagnosticoId] = useState<string | null>(null);
+  const guardado = useRef(false);
+
+  // Cada diagnóstico terminado se guarda una vez. Si falla, la pantalla sigue igual.
+  useEffect(() => {
+    if (guardado.current) return;
+    guardado.current = true;
+    const id = crypto.randomUUID();
+    setDiagnosticoId(id);
+    guardarDiagnostico({ data: { id, comuna, calle, respuestas, fotosTomadas, acompanante } }).catch(() => {});
+  }, [comuna, calle, respuestas, fotosTomadas, acompanante]);
   const [estacion, setEstacion] = useState<Estacion>("invierno");
   const [camino, setCamino] = useState<Camino | null>(null);
   const [origen, setOrigen] = useState("");
@@ -291,7 +307,12 @@ export function PantallaResultado({ t, respuestas, onEmpezarDeNuevo }: Props) {
         Revisar otra casa
       </Boton>
 
-      <FormularioContacto camino={camino} onCerrar={() => setCamino(null)} />
+      <FormularioContacto
+        camino={camino}
+        diagnosticoId={diagnosticoId}
+        comuna={comuna}
+        onCerrar={() => setCamino(null)}
+      />
     </Contenido>
   );
 }
