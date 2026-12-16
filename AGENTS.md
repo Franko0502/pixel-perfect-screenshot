@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Casa Tibia: project rules
+
+- All diagnosis logic lives in `src/lib/casa-tibia/diagnostico.ts` behind `diagnosticar(respuestas)`; screens only render the returned `Diagnostico`. Why: the simulated rules will be swapped for real AI without touching the UI.
+- Business numbers (UF value, firewood price, costs, subsidy limits) are read only from `src/lib/casa-tibia/config.ts`, never hard-coded in components. Why: the owner changes them in one place.
+- Money is formatted with `src/lib/casa-tibia/formato.ts` (UF with pesos beside it). Why: one Chilean format everywhere.
+- The flow is one route (`/`) whose state lives in `src/hooks/use-revision.ts`; screen order comes from `PANTALLAS`. Why: answers must survive "Volver".
+- Copy that differs in companion mode goes through `src/lib/casa-tibia/textos.ts`. Why: one switch changes every text.
+- Rules in `diagnostico.ts` are covered by `src/test/diagnostico.test.ts`; update the test with any rule change.
