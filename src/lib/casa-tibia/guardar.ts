@@ -1,9 +1,8 @@
 /**
  * Guarda cada diagnóstico terminado y cada pedido de contacto en la base de datos
- * (Lovable Cloud). Corre en el servidor: el público solo puede insertar filas,
- * nunca leerlas.
+ * Supabase propia de Casa Tibia. Se llama directo desde el navegador con la clave
+ * pública: la base solo deja insertar filas, nunca leerlas, cambiarlas ni borrarlas.
  */
-import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { diagnosticar } from "./diagnostico";
@@ -35,13 +34,8 @@ const contactoEsquema = z.object({
 });
 
 function conexion(): { url: string; clave: string } {
-  const env: Record<string, string | undefined> = typeof process === "undefined" ? {} : process.env;
-  const url = env["SUPABASE_URL"] ?? import.meta.env["VITE_SUPABASE_URL"];
-  const clave =
-    env["SUPABASE_PUBLISHABLE_KEY"] ??
-    env["SUPABASE_ANON_KEY"] ??
-    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
-    import.meta.env["VITE_SUPABASE_ANON_KEY"];
+  const url = import.meta.env["VITE_SUPABASE_URL"];
+  const clave = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !clave) throw new Error("Falta la conexión a la base de datos");
   return { url: String(url).replace(/\/$/, ""), clave: String(clave) };
 }
@@ -66,34 +60,35 @@ async function insertar(tabla: string, fila: Record<string, unknown>): Promise<s
   return cuerpo.code ?? String(respuesta.status);
 }
 
-export const guardarDiagnostico = createServerFn({ method: "POST" })
-  .validator(diagnosticoEsquema)
-  .handler(async ({ data }) => {
-    const error = await insertar("diagnosticos", {
-      id: data.id,
-      comuna: data.comuna,
-      calle: data.calle || null,
-      respuestas: data.respuestas,
-      resultado: diagnosticar(data.respuestas),
-      fotos_tomadas: data.fotosTomadas,
-      acompanante: data.acompanante,
-    });
-    // 23505: el mismo diagnóstico ya estaba guardado.
-    return { ok: error === null || error === "23505" };
-  });
+export type DatosDiagnostico = z.input<typeof diagnosticoEsquema>;
+export type DatosContacto = z.input<typeof contactoEsquema>;
 
-export const guardarContacto = createServerFn({ method: "POST" })
-  .validator(contactoEsquema)
-  .handler(async ({ data }) => {
-    const fila = {
-      diagnostico_id: data.diagnosticoId,
-      nombre: data.nombre,
-      telefono: data.telefono,
-      camino: data.camino,
-      comuna: data.comuna,
-    };
-    let error = await insertar("contactos", fila);
-    // 23503: el diagnóstico no alcanzó a guardarse; el contacto se guarda igual, sin él.
-    if (error === "23503") error = await insertar("contactos", { ...fila, diagnostico_id: null });
-    return { ok: error === null };
+export async function guardarDiagnostico(datos: DatosDiagnostico): Promise<{ ok: boolean }> {
+  const data = diagnosticoEsquema.parse(datos);
+  const error = await insertar("diagnosticos", {
+    id: data.id,
+    comuna: data.comuna,
+    calle: data.calle || null,
+    respuestas: data.respuestas,
+    resultado: diagnosticar(data.respuestas),
+    fotos_tomadas: data.fotosTomadas,
+    acompanante: data.acompanante,
   });
+  // 23505: el mismo diagnóstico ya estaba guardado.
+  return { ok: error === null || error === "23505" };
+}
+
+export async function guardarContacto(datos: DatosContacto): Promise<{ ok: boolean }> {
+  const data = contactoEsquema.parse(datos);
+  const fila = {
+    diagnostico_id: data.diagnosticoId,
+    nombre: data.nombre,
+    telefono: data.telefono,
+    camino: data.camino,
+    comuna: data.comuna,
+  };
+  let error = await insertar("contactos", fila);
+  // 23503: el diagnóstico no alcanzó a guardarse; el contacto se guarda igual, sin él.
+  if (error === "23503") error = await insertar("contactos", { ...fila, diagnostico_id: null });
+  return { ok: error === null };
+}

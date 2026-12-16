@@ -60,7 +60,7 @@ export function FormularioContacto({ camino, diagnosticoId, comuna, onCerrar }: 
     setEnviando(true);
     try {
       // Solo se confirma al usuario si el contacto quedó guardado.
-      const { ok } = await guardarContacto({ data: { ...resultado.data, camino, diagnosticoId, comuna } });
+      const { ok } = await guardarContacto({ ...resultado.data, camino, diagnosticoId, comuna });
       if (ok) setEnviado(true);
       else setError(ERROR_ENVIO);
     } catch {

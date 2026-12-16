@@ -12,21 +12,7 @@ import { PANTALLAS, useRevision, type Pantalla } from "@/hooks/use-revision";
 import { FOTOS, PREGUNTAS } from "@/lib/casa-tibia/contenido";
 import { textos } from "@/lib/casa-tibia/textos";
 
-const TITULO = "Casa Tibia — Tu casa revisada en 10 minutos";
-const DESCRIPCION =
-  "Revisa tu casa de Linares, Talca o Curicó sin visitas: Semáforo Térmico de invierno y verano, las 3 mejoras más urgentes y si calificas al subsidio térmico.";
-
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: TITULO },
-      { name: "description", content: DESCRIPCION },
-      { property: "og:title", content: TITULO },
-      { property: "og:description", content: DESCRIPCION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   component: Index,
 });
 

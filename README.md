@@ -1,24 +1,27 @@
-# Pixel-Perfect Screenshot
+# Casa Tibia
 
-Implement exactly the screenshot and nothing else
+Diagnóstico térmico de viviendas del valle del Maule desde el celular.
+Proyecto de Franko Matías Ruiz López para ProtoTips Lab 2026.
 
-This project was built with [Lovable](https://lovable.dev).
+## Cómo está hecho
 
-## Build with Lovable
+- **Sitio:** React + Vite + TanStack Router + Tailwind. Es un sitio estático: no necesita servidor.
+- **Datos:** Supabase propio (proyecto `casa-tibia`). Tablas `diagnosticos` y `contactos`.
+  El público solo puede insertar filas; para leerlas hay que entrar al panel de Supabase.
+  El esquema está en `supabase/migrations/`.
+- **Conexión:** `.env` tiene la URL y la clave pública de Supabase.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/29fd1795-8082-4d67-a5bd-54bace6e91e9).
+## Comandos
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+npm install
+npm run dev        # abre la app en local
+npm test           # pruebas
+npm run build      # genera la carpeta dist/ lista para publicar
 ```
+
+## Publicar
+
+`dist/` se puede subir a cualquier hosting de archivos estáticos.
+Para GitHub Pages está el flujo `.github/workflows/pages.yml` (se ejecuta a mano desde
+la pestaña Actions). Con GitHub gratis, Pages necesita que el repositorio sea público.

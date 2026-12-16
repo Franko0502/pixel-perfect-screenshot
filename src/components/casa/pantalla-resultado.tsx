@@ -144,12 +144,12 @@ export function PantallaResultado({ t, respuestas, calle, comuna, fotosTomadas, 
     guardado.current = true;
     const id = crypto.randomUUID();
     setDiagnosticoId(id);
-    guardarDiagnostico({ data: { id, comuna, calle, respuestas, fotosTomadas, acompanante } }).catch(() => {});
+    guardarDiagnostico({ id, comuna, calle, respuestas, fotosTomadas, acompanante }).catch(() => {});
   }, [comuna, calle, respuestas, fotosTomadas, acompanante]);
   const [estacion, setEstacion] = useState<Estacion>("invierno");
   const [camino, setCamino] = useState<Camino | null>(null);
   const [origen, setOrigen] = useState("");
-  useEffect(() => setOrigen(window.location.origin), []);
+  useEffect(() => setOrigen(new URL(import.meta.env.BASE_URL, window.location.origin).href), []);
 
   const hallazgos = diagnostico[estacion];
   const ahorro = t.ahorro(diagnostico.ahorro);
