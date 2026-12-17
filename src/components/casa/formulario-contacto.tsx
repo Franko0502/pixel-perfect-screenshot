@@ -79,7 +79,7 @@ export function FormularioContacto({ camino, diagnosticoId, comuna, onCerrar }: 
               <Check className="size-10" strokeWidth={3} aria-hidden="true" />
             </span>
             <DialogTitle className="mt-5 text-2xl leading-tight font-black">
-              ¡Listo! Te escribimos por WhatsApp en menos de 48 horas
+              ¡Listo! Recibimos tus datos y te escribiremos por WhatsApp
             </DialogTitle>
             <DialogDescription className="sr-only">Recibimos tus datos.</DialogDescription>
             <Boton className="mt-6" onClick={cerrar}>
